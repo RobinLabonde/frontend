@@ -1,0 +1,87 @@
+<div
+  class="card-wrapper"
+  [class.exit-left]="exitDir() === 'left'"
+  [class.exit-right]="exitDir() === 'right'"
+  [style.transform]="dragging() ? 'translateX(' + dragX() + 'px) rotate(' + dragX() * 0.05 + 'deg)' : ''"
+  [style.transition]="dragging() ? 'none' : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)'"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  style="touch-action: pan-y;"
+>
+    <div class="relative overflow-hidden rounded-3xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.08)] ring-1 ring-white/40 dark:ring-white/10 max-w-sm md:max-w-md lg:max-w-lg mx-auto select-none">
+    <!-- Swipe overlays -->
+    @if (dragging() && overlayOpacity > 0) {
+      @if (isLikeDrag) {
+        <div class="absolute inset-0 z-10 flex items-center justify-center bg-like/20 pointer-events-none rounded-3xl" [style.opacity]="overlayOpacity">
+          <span class="text-6xl drop-shadow-lg">❤️</span>
+        </div>
+      } @else {
+        <div class="absolute inset-0 z-10 flex items-center justify-center bg-skip/20 pointer-events-none rounded-3xl" [style.opacity]="overlayOpacity">
+          <span class="text-6xl drop-shadow-lg">⏭️</span>
+        </div>
+      }
+    }
+
+    <!-- Image with parallax -->
+    @if (item().type === 'text' && item().textContent) {
+      <div class="w-full h-72 md:h-80 lg:h-96 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-750 flex items-center justify-center p-6 overflow-hidden"
+           [style.transform]="dragging() ? 'translateX(' + (dragX() * -0.08) + 'px)' : ''">
+        <p class="text-base md:text-lg leading-relaxed text-text-primary dark:text-gray-200 font-body text-center line-clamp-[8]">{{ item().textContent }}</p>
+      </div>
+    } @else if (item().imageUrl) {
+      <div class="overflow-hidden">
+        <app-blur-image
+          [src]="item().imageUrl!"
+          [alt]="item().title"
+          imgClass="w-full h-72 md:h-80 lg:h-96 object-cover transition-transform duration-75"
+          [containerClass]="dragging() ? '' : ''"
+          [style.transform]="dragging() ? 'translateX(' + (dragX() * -0.08) + 'px)' : ''"
+        />
+      </div>
+    } @else {
+      <div class="w-full h-72 md:h-80 lg:h-96 bg-gradient-to-br from-like/20 to-like-end/20 flex items-center justify-center">
+        <span class="text-5xl">✨</span>
+      </div>
+    }
+
+    <!-- Category badge -->
+    <span class="absolute top-4 left-4 px-3 py-1 text-xs font-heading font-semibold uppercase tracking-wider rounded-full bg-white/80 backdrop-blur text-like shadow">
+      {{ item().type === 'text' ? '📝' : '📷' }} {{ item().category.name }}
+    </span>
+
+    <!-- Content -->
+    <div class="p-6 space-y-2">
+      <h2 class="text-lg font-heading font-bold text-text-primary dark:text-gray-100 leading-snug">{{ item().title }}</h2>
+      @if (item().description) {
+        <p class="text-sm text-text-secondary dark:text-gray-400 leading-relaxed">{{ item().description }}</p>
+      }
+
+      <!-- Stats -->
+      <div class="flex items-center gap-4 text-xs text-text-secondary dark:text-gray-400 pt-1">
+        <span>❤️ <app-animated-number [value]="item().likes" /></span>
+        <span>⏭️ <app-animated-number [value]="item().skips" /></span>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex border-t border-gray-100 dark:border-gray-700">
+      <button
+        (click)="onSkip()"
+        aria-label="Skip this item"
+        class="flex-1 py-3.5 text-sm font-body font-semibold text-skip dark:text-skip hover:bg-skip-light dark:hover:bg-gray-700 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none active:scale-95"
+      >
+        Skip ⏭️
+      </button>
+      <div class="w-px bg-gray-100 dark:bg-gray-700"></div>
+      <button
+        (click)="onLike()"
+        aria-label="Like this item"
+        class="flex-1 py-3.5 text-sm font-body font-semibold text-like hover:bg-like-light dark:hover:bg-like/10 hover:text-like transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none active:scale-95"
+      >
+        ❤️ Like
+      </button>
+    </div>
+  </div>
+</div>

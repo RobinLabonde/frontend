@@ -1,0 +1,42 @@
+<section class="max-w-lg md:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto px-4 py-6">
+  <h2 class="text-xl font-heading font-bold text-text-primary dark:text-gray-100 mb-4">📂 Categories</h2>
+
+  @if (loading()) {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 lg:gap-4">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="h-32 lg:h-40 rounded-2xl shimmer"></div>
+      }
+    </div>
+  } @else if (categories().length === 0) {
+    <div class="text-center py-16">
+      <app-empty-illustration variant="empty" />
+      <p class="text-text-secondary dark:text-gray-400 mt-4">No categories yet.</p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 lg:gap-4">
+      @for (cat of categories(); track cat.id) {
+        <a
+          [routerLink]="['/categories', cat.slug]"
+          class="relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-gray-100 dark:ring-gray-700 hover:shadow-lg transition-shadow group"
+        >
+          @if (cat.imageUrl) {
+            <app-blur-image
+              [src]="cat.imageUrl"
+              [alt]="cat.name"
+              imgClass="w-full h-32 lg:h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          } @else {
+            <div class="w-full h-32 lg:h-40 bg-gradient-to-br from-like/20 to-like-end/20 flex items-center justify-center text-3xl">
+              ✨
+            </div>
+          }
+          <!-- Overlay -->
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-3">
+            <p class="text-sm font-bold text-white">{{ cat.name }}</p>
+            <p class="text-xs text-white/90">{{ cat.rateableCount }} items</p>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>

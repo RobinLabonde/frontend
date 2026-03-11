@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/index.html",
+          "/*.css",
+          "/chunk-*.js",
+          "/main-*.js",
+          "/polyfills-*.js"
+        ]
+      }
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/media/**",
+          "/*.ico",
+          "/*.svg",
+          "/*.webp",
+          "/*.png"
+        ],
+        "urls": [
+          "https://fonts.googleapis.com/**",
+          "https://fonts.gstatic.com/**"
+        ]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "api-categories",
+      "urls": ["/api/categories", "/api/v1/categories"],
+      "cacheConfig": {
+        "maxSize": 20,
+        "maxAge": "1h",
+        "strategy": "freshness",
+        "timeout": "3s"
+      }
+    },
+    {
+      "name": "api-leaderboard",
+      "urls": ["/api/leaderboard", "/api/v1/leaderboard"],
+      "cacheConfig": {
+        "maxSize": 50,
+        "maxAge": "5m",
+        "strategy": "freshness",
+        "timeout": "3s"
+      }
+    },
+    {
+      "name": "api-rateables",
+      "urls": ["/api/rateables*", "/api/v1/rateables*"],
+      "cacheConfig": {
+        "maxSize": 100,
+        "maxAge": "10m",
+        "strategy": "freshness",
+        "timeout": "5s"
+      }
+    }
+  ]
+}

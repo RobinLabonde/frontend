@@ -1,0 +1,13 @@
+<div class="space-y-1.5">
+  <div class="flex justify-between text-xs">
+    <span class="text-like font-semibold">❤️ {{ likes() }}</span>
+    <span class="text-text-secondary">⏭️ {{ skips() }}</span>
+  </div>
+  <div class="h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" [attr.aria-valuenow]="likePercent()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="likePercent() + '% approval'">
+    <div
+      class="h-full bg-gradient-to-r from-like to-like-end rounded-full transition-all duration-500"
+      [style.width.%]="likePercent()"
+    ></div>
+  </div>
+  <p class="text-[10px] text-text-secondary text-center">{{ likePercent() }}% approval · {{ total() }} ratings</p>
+</div>

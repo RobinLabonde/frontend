@@ -1,0 +1,137 @@
+<section class="max-w-lg md:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto px-4 py-6">
+  <!-- Profile header -->
+  @if (auth.user(); as user) {
+    <div class="flex items-center gap-4 lg:gap-6 mb-6">
+      <!-- Avatar -->
+      @if (user.avatarUrl) {
+        <img
+          [src]="user.avatarUrl"
+          [alt]="user.displayName"
+          class="w-16 h-16 lg:w-20 lg:h-20 rounded-full object-cover ring-2 ring-like/30 shadow-lg"
+        />
+      } @else {
+        <div class="w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-like to-like-end flex items-center justify-center text-white font-heading font-bold text-xl lg:text-2xl shadow-lg">
+          {{ initials() }}
+        </div>
+      }
+
+      <div class="flex-1 min-w-0">
+        <h1 class="text-xl lg:text-2xl font-heading font-bold text-text-primary dark:text-gray-100 truncate">{{ user.displayName }}</h1>
+        <p class="text-sm lg:text-base text-text-secondary dark:text-gray-400 truncate">{{ user.email }}</p>
+      </div>
+
+      <a
+        routerLink="/settings"
+        class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+        aria-label="Account settings"
+      >
+        <span class="text-xl">⚙️</span>
+      </a>
+    </div>
+
+    <!-- Quick links -->
+    <div class="flex gap-2 mb-6">
+      <a
+        routerLink="/my-posts"
+        class="flex-1 py-2.5 text-center rounded-xl bg-like-light dark:bg-like/15 text-like dark:text-like-end text-sm font-semibold hover:bg-like/20 dark:hover:bg-like/25 transition-colors"
+      >
+        📝 My Posts
+      </a>
+      <a
+        routerLink="/create"
+        class="flex-1 py-2.5 text-center rounded-xl bg-gradient-to-r from-like to-like-end text-white text-sm font-semibold shadow-md hover:shadow-lg transition-shadow"
+      >
+        + Create New
+      </a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div class="bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl rounded-2xl p-4 text-center ring-1 ring-white/40 dark:ring-white/10 shadow-sm">
+        <span class="text-2xl font-heading font-bold text-like"><app-animated-number [value]="totalLikes()" /></span>
+        <p class="text-xs text-text-secondary dark:text-gray-400 mt-1 uppercase tracking-wide font-semibold">Likes</p>
+      </div>
+      <div class="bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl rounded-2xl p-4 text-center ring-1 ring-white/40 dark:ring-white/10 shadow-sm">
+        <span class="text-2xl font-heading font-bold text-skip"><app-animated-number [value]="totalSkips()" /></span>
+        <p class="text-xs text-text-secondary dark:text-gray-400 mt-1 uppercase tracking-wide font-semibold">Skips</p>
+      </div>
+    </div>
+  }
+
+  <!-- Tab switcher -->
+  <div class="flex rounded-xl bg-gray-100 dark:bg-gray-800 p-1 mb-4">
+    <button
+      (click)="switchTab('likes')"
+      [class]="activeTab() === 'likes'
+        ? 'flex-1 py-2 rounded-lg bg-white dark:bg-gray-700 text-like font-semibold shadow-sm transition-all text-sm cursor-pointer'
+        : 'flex-1 py-2 rounded-lg text-text-secondary dark:text-gray-400 font-semibold transition-all text-sm cursor-pointer hover:text-like'"
+    >
+      ❤️ Liked
+    </button>
+    <button
+      (click)="switchTab('skips')"
+      [class]="activeTab() === 'skips'
+        ? 'flex-1 py-2 rounded-lg bg-white dark:bg-gray-700 text-skip font-semibold shadow-sm transition-all text-sm cursor-pointer'
+        : 'flex-1 py-2 rounded-lg text-text-secondary dark:text-gray-400 font-semibold transition-all text-sm cursor-pointer hover:text-skip'"
+    >
+      ⏭️ Skipped
+    </button>
+  </div>
+
+  <!-- Content -->
+  @if (loading()) {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 lg:gap-4">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="h-40 lg:h-48 rounded-2xl shimmer"></div>
+      }
+    </div>
+  } @else if (displayItems().length === 0) {
+    <div class="text-center py-12">
+      <app-empty-illustration [variant]="activeTab() === 'likes' ? 'empty' : 'mailbox'" />
+      <p class="text-text-secondary dark:text-gray-400 mt-4">
+        @if (activeTab() === 'likes') {
+          No likes yet. Start swiping!
+        } @else {
+          No skips yet.
+        }
+      </p>
+      @if (activeTab() === 'likes') {
+        <a
+          routerLink="/"
+          class="mt-4 inline-block px-5 py-2 rounded-full bg-gradient-to-r from-like to-like-end text-white font-semibold text-sm shadow-lg hover:shadow-xl transition-shadow"
+        >
+          Go to Feed →
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 lg:gap-4">
+      @for (rating of displayItems(); track rating.id) {
+        <a
+          [routerLink]="['/rateables', rating.rateable.id]"
+          class="relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-gray-100 dark:ring-gray-700 hover:shadow-lg transition-shadow group"
+        >
+          @if (rating.rateable.type === 'text') {
+            <div class="w-full h-40 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-750 flex items-center justify-center p-3">
+              <p class="text-xs text-text-primary dark:text-gray-200 line-clamp-4 text-center">{{ rating.rateable.textContent }}</p>
+            </div>
+          } @else if (rating.rateable.imageUrl) {
+            <app-blur-image
+              [src]="rating.rateable.imageUrl"
+              [alt]="rating.rateable.title"
+              imgClass="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          } @else {
+            <div class="w-full h-40 bg-gradient-to-br from-like/20 to-like-end/20 flex items-center justify-center text-3xl">
+              ✨
+            </div>
+          }
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-3">
+            <p class="text-xs font-bold text-white truncate">{{ rating.rateable.title }}</p>
+            <p class="text-[10px] text-white/80">{{ rating.rateable.category.name }}</p>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,61 @@
+<nav class="fixed bottom-0 inset-x-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-t border-gray-100 dark:border-gray-700 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] transition-colors lg:hidden" aria-label="Main navigation">
+  <div class="max-w-lg md:max-w-2xl mx-auto flex items-center justify-around py-2">
+    <a
+      routerLink="/"
+      routerLinkActive="nav-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      aria-label="Feed"
+      class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 text-text-secondary hover:text-like transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none rounded-lg relative"
+    >
+      <span class="text-xl" aria-hidden="true">🔥</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wide">Feed</span>
+      <span class="nav-indicator"></span>
+    </a>
+
+    <a
+      routerLink="/categories"
+      routerLinkActive="nav-active"
+      aria-label="Browse categories"
+      class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 text-text-secondary hover:text-like transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none rounded-lg relative"
+    >
+      <span class="text-xl" aria-hidden="true">📂</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wide">Browse</span>
+      <span class="nav-indicator"></span>
+    </a>
+
+    <a
+      routerLink="/leaderboard"
+      routerLinkActive="nav-active"
+      aria-label="Leaderboard"
+      class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 text-text-secondary hover:text-like transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none rounded-lg relative"
+    >
+      <span class="text-xl" aria-hidden="true">🏆</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wide">Top</span>
+      <span class="nav-indicator"></span>
+    </a>
+
+    @if (auth.isAuthenticated()) {
+      <a
+        routerLink="/me"
+        routerLinkActive="nav-active"
+        aria-label="My profile"
+        class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 text-text-secondary hover:text-like transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none rounded-lg relative"
+      >
+        <span class="text-xl" aria-hidden="true">👤</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wide">Me</span>
+        <span class="nav-indicator"></span>
+      </a>
+    } @else {
+      <a
+        routerLink="/login"
+        routerLinkActive="nav-active"
+        aria-label="Sign in"
+        class="nav-link flex flex-col items-center gap-0.5 px-3 py-1 text-text-secondary hover:text-like transition-colors focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none rounded-lg relative"
+      >
+        <span class="text-xl" aria-hidden="true">🔑</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wide">Login</span>
+        <span class="nav-indicator"></span>
+      </a>
+    }
+  </div>
+</nav>

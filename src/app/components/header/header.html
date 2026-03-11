@@ -1,0 +1,76 @@
+<header class="sticky top-0 z-50 backdrop-blur-md bg-white/70 dark:bg-gray-900/70 border-b border-like/15 dark:border-gray-700 shadow-sm transition-colors">
+    <div class="max-w-lg md:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
+    <a routerLink="/" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+      <img src="logo.png" alt="Rateables logo" class="w-8 h-8 rounded-lg shadow-sm" width="32" height="32">
+      <span class="text-2xl font-heading font-extrabold tracking-tight bg-gradient-to-r from-like to-like-end bg-clip-text text-transparent">
+        Rateables
+      </span>
+    </a>
+
+    <!-- Desktop nav links (hidden on mobile, shown lg+) -->
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="text-like font-bold" [routerLinkActiveOptions]="{ exact: true }"
+         class="px-3 py-1.5 rounded-lg text-sm font-medium text-text-secondary dark:text-gray-400 hover:text-like hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+        Feed
+      </a>
+      <a routerLink="/categories" routerLinkActive="text-like font-bold"
+         class="px-3 py-1.5 rounded-lg text-sm font-medium text-text-secondary dark:text-gray-400 hover:text-like hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+        Browse
+      </a>
+      <a routerLink="/leaderboard" routerLinkActive="text-like font-bold"
+         class="px-3 py-1.5 rounded-lg text-sm font-medium text-text-secondary dark:text-gray-400 hover:text-like hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+        Leaderboard
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/create"
+          class="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-like to-like-end text-white hover:shadow-md transition-shadow focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+          aria-label="Create new post"
+        >
+          + Create
+        </a>
+      }
+      <button
+        (click)="themeService.toggle()"
+        [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+      >
+        @if (themeService.isDark()) {
+          <span class="text-lg">☀️</span>
+        } @else {
+          <span class="text-lg">🌙</span>
+        }
+      </button>
+
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/me"
+          class="flex items-center gap-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors px-1 py-1 focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+          aria-label="My profile"
+        >
+          @if (auth.user()?.avatarUrl) {
+            <img
+              [src]="auth.user()!.avatarUrl!"
+              [alt]="auth.user()!.displayName"
+              class="w-8 h-8 rounded-full object-cover ring-1 ring-like/30"
+            />
+          } @else {
+            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-like to-like-end flex items-center justify-center text-white text-xs font-bold">
+              {{ initials() }}
+            </span>
+          }
+        </a>
+      } @else {
+        <a
+          routerLink="/login"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-like to-like-end text-white hover:shadow-md transition-shadow focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+        >
+          Sign In
+        </a>
+      }
+    </div>
+  </div>
+</header>

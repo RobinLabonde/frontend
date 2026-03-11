@@ -1,0 +1,24 @@
+<div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide lg:flex-wrap lg:overflow-x-visible" role="tablist" aria-label="Filter by category">
+  <!-- All chip -->
+  <button
+    (click)="select('')"
+    role="tab"
+    [attr.aria-selected]="selected() === ''"
+    class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-body font-semibold transition-colors whitespace-nowrap focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none cursor-pointer"
+    [class]="selected() === '' ? 'bg-gradient-to-r from-like to-like-end text-white shadow-md' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'"
+  >
+    All
+  </button>
+
+  @for (cat of categories(); track cat.id) {
+    <button
+      (click)="select(cat.slug)"
+      role="tab"
+      [attr.aria-selected]="selected() === cat.slug"
+      class="flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-body font-semibold transition-colors whitespace-nowrap focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none cursor-pointer"
+      [class]="selected() === cat.slug ? 'bg-gradient-to-r from-like to-like-end text-white shadow-md' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'"
+    >
+      {{ cat.name }}
+    </button>
+  }
+</div>

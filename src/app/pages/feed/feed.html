@@ -1,0 +1,82 @@
+<section
+  class="max-w-lg md:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto px-4 py-6"
+  (pointerdown)="onPullStart($event)"
+  (pointermove)="onPullMove($event)"
+  (pointerup)="onPullEnd($event)"
+  (pointercancel)="onPullEnd($event)"
+  style="touch-action: pan-x;"
+>
+  <!-- Pull-to-refresh indicator -->
+  @if (pullY() > 0) {
+    <div
+      class="flex justify-center items-center overflow-hidden transition-[height] duration-150"
+      [style.height.px]="pullY()"
+    >
+      <div
+        class="w-8 h-8 rounded-full border-3 border-like/40 border-t-like"
+        [class.animate-spin]="refreshing()"
+        [style.transform]="'rotate(' + pullProgress() * 360 + 'deg)'"
+        [style.opacity]="pullProgress()"
+      ></div>
+    </div>
+  }
+
+  <!-- Screen reader announcements -->
+  <div class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+
+  <!-- Category filter chips -->
+  <div class="mb-4">
+    <app-category-chips [selected]="selectedCategory()" (selectionChange)="onCategoryChange($event)" />
+  </div>
+
+  @if (loading()) {
+    <!-- Loading skeleton -->
+    <div class="flex flex-col items-center gap-4">
+      <div class="w-full max-w-sm lg:max-w-lg h-72 lg:h-96 rounded-3xl shimmer"></div>
+      <div class="w-3/4 h-4 rounded shimmer"></div>
+      <div class="w-1/2 h-4 rounded shimmer"></div>
+    </div>
+  } @else if (isFinished()) {
+    <!-- All done -->
+    <div class="text-center space-y-4 py-16">
+      <app-empty-illustration variant="done" />
+      <h2 class="text-2xl font-heading font-bold text-gray-800 dark:text-gray-100">You've seen them all!</h2>
+      <p class="text-gray-500 dark:text-gray-400">Come back later for fresh content or start over.</p>
+      <button
+        (click)="restart()"
+        class="mt-4 px-6 py-2.5 rounded-full bg-gradient-to-r from-like to-like-end text-white font-body font-semibold shadow-lg hover:shadow-xl transition-shadow cursor-pointer focus-visible:ring-2 focus-visible:ring-like focus-visible:outline-none"
+      >
+        Start Over ↻
+      </button>
+    </div>
+  } @else {
+    <!-- Progress bar -->
+    <div class="mb-4 flex items-center gap-3">
+      <div class="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div
+          class="h-full bg-gradient-to-r from-like to-like-end rounded-full transition-all duration-300"
+          [style.width.%]="(currentIndex() / items().length) * 100"
+        ></div>
+      </div>
+      <span class="text-xs text-gray-500 dark:text-gray-400 font-medium tabular-nums">{{ progress() }}</span>
+    </div>
+
+    @if (currentItem(); as item) {
+      <!-- Stacked deck preview -->
+      <div class="relative">
+        @for (next of nextItems(); track next.id; let i = $index) {
+          <div
+            class="absolute inset-0 max-w-sm md:max-w-md lg:max-w-lg mx-auto rounded-3xl bg-white/60 dark:bg-gray-800/60 ring-1 ring-gray-100 dark:ring-gray-700 pointer-events-none"
+            [style.transform]="'scale(' + (0.95 - i * 0.04) + ') translateY(' + ((i + 1) * 12) + 'px)'"
+            [style.opacity]="0.6 - i * 0.25"
+            [style.z-index]="-i - 1"
+            [style.filter]="'blur(' + (i + 1) + 'px)'"
+          ></div>
+        }
+        <app-card [item]="item" (rated)="onRated($event)" />
+      </div>
+      <!-- Keyboard hint -->
+      <p class="text-center text-[10px] text-gray-500 dark:text-gray-400 mt-3 hidden sm:block">← Skip · Like →</p>
+    }
+  }
+</section>
